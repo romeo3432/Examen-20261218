@@ -14,8 +14,8 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
+|18-12-26|Dépôt public créé, premier commit «premier commit»|9436aa8|Affichage de la page d'accueil ok|Il a cloné le dépost et a rencontre un probleme de base de donnée|
+|18-12-26|| | | |
 | | | | | |
 
 ## Difficultés rencontrées
