@@ -5,8 +5,8 @@
 - **Nom et prénom** : RAMAROSON Mikantoniaindraibe Samoelina
 - **Numéro d'étudiant** : ETU4134
 - **Rôle dans le binôme** :B
-- **Dépôt** : 
-- **Binôme** : 
+- **Dépôt** : https://github.com/romeo3432/Examen-20261218
+- **Binôme** : RATSIRAHONANA Fifaliana Roméo
 
 ## Journal des tâches
 
