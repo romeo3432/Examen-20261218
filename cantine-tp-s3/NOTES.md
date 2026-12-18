@@ -88,9 +88,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Le serveur doit  vérifier lui-même ce qu'il reçoit, et le formulaire est en texte libre pour permettre de tester ces cas.
+2. Cette règle est appliquée dans la requête SQL de R4, qui calcule la somme des couverts déjà réservés : sa clause WHERE ne garde que les réservations avec statut = 'confirmee'. Si on l'oubliait, Mme Hanta verrait des demandes refusées à tort pour « plus de places », alors que les places libérées par une annulation sont en réalité disponibles.
+3. L'ordre est fixe parce que chaque règle suppose que les précédentes sont respectées (on ne peut pas compter les jours ou les places avec des dates ou des couverts invalides), et parce qu'il garantit un seul message, toujours le même pour une même saisie
 
 ### Niveau 2
 
