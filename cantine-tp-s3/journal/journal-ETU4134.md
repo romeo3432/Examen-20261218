@@ -14,7 +14,7 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| | | | | |
+|18-12-26 16:03|ajustement de fonction pour verifier tous les dates incorrecte et invlable(premier commit) | b36ef66|verification de date avec test-R1-r2.php reusit |le routage reserver est en colision durant le commit |
 | | | | | |
 | | | | | |
 

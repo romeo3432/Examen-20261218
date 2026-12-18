@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Regles;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -21,49 +22,72 @@ Flight::route('GET /', function () {
         'dateJour' => '2026-03-02',
     ]);
 });
-Flight::route('POST /reserver', function () {
-    $client     = $_POST['client'];
-    $menu       = $_POST['menu'];
-    $couverts   = $_POST['couverts'];
-    $date_debut = $_POST['date_debut'];
-    $date_fin   = $_POST['date_fin'];
-    $date_jour  = $_POST['date_jour'];
 
-    
+Flight::route('POST /reserver', function () {
     $pdo = Database::connexion();
-/*
-    'INSERT INTO reservations
-            (client, menu, couverts, date_debut, date_fin,
-             montant, statut, date_reservation, date_annulation, remboursement)
-            VALUES (?, ?, ?, ?, ?, 0, ?, ?, NULL, NULL)'
-*/
-    $stmt = $pdo->prepare('INSERT INTO reservations 
-    (client, menu, couverts, date_debut, date_fin,montant, statut, date_reservation, date_annulation, remboursement) VALUES 
-    (:client,:menu,:couverts,:date_debut,:date_fin,:date_fin,:statut,:date_reservation,:date_annulation,:remboursement)');
-    $stmt->execute([
-        ':client' => $client,
-        ':menu' => $menu,
-        ':couverts' => $couverts,
-        ':date_debut' => $date_debut,
-        ':date_fin' => $date_fin,
-        ':statut' => 0,
-        ':date_reservation' => 2026-15-15,
-        ':date_annulation' => 2026-15-15,
-        ':remboursement' => 0
+    $donnees = Flight::request()->data->getData();
+
+    $client     = (string) ($donnees['client'] ?? '');
+    $menu       = (string) ($donnees['menu'] ?? '');
+    $couverts   = (string) ($donnees['couverts'] ?? '');
+    $date_debut = trim((string) ($donnees['date_debut'] ?? ''));
+    $date_fin   = trim((string) ($donnees['date_fin'] ?? ''));
+    $date_jour  = trim((string) ($donnees['date_jour'] ?? '2026-03-02'));
+
+    $saisie = [
+        'client'     => $client,
+        'menu'       => $menu,
+        'couverts'   => $couverts,
+        'date_debut' => $date_debut,
+        'date_fin'   => $date_fin,
+    ];
+
+    $message = null;
+    $type = 'erreur';
+
+    // R1 : saisies correctes
+    if ($message === null) {
+        $codesMenus = $pdo->query('SELECT code FROM menus')->fetchAll(PDO::FETCH_COLUMN);
+        $message = Regles::verifierSaisies($client, $couverts, $menu, $codesMenus);
+    }
+
+    // R2 : dates correctes
+    if ($message === null) {
+        $message = Regles::verifierDates($date_debut, $date_fin);
+    }
+
+    // R3, R4 : à écrire ici, dans cet ordre
+
+    // Aucun refus : enregistrement avec montant 0 (le prix arrive au niveau 2)
+    if ($message === null) {
+        $stmt = $pdo->prepare(
+            'INSERT INTO reservations
+                (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+             VALUES
+                (:client, :menu, :couverts, :date_debut, :date_fin, 0, \'confirmee\', :date_reservation)'
+        );
+        $stmt->execute([
+            ':client'           => trim($client),
+            ':menu'             => $menu,
+            ':couverts'         => (int) $couverts,
+            ':date_debut'       => $date_debut,
+            ':date_fin'         => $date_fin,
+            ':date_reservation' => $date_jour,
         ]);
 
-/*
-    $stmt = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
-    $stmt->execute([':code' => $menu]);
-    $prix = $stmt->fetchColumn();        // false si aucune ligne
+        $message = 'Réservation enregistrée.';
+        $type = 'succes';
+        $saisie = [];
+    }
 
-    $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
-    $stmt->execute([':id' => $id]);
-    $ligne = $stmt->fetch();             // tableau, ou false si aucune ligne
-*/
-
-
-    echo  $client," | ", $menu, " | ", $couverts, " | ", $date_debut, " | ", $date_fin, " | ", $date_jour;
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus'        => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message'      => $message,
+        'type'         => $type,
+        'saisie'       => $saisie,
+        'dateJour'     => $date_jour,
+    ]);
 });
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
