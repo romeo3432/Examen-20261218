@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | | ETU4382 |romeo3432|
+| Étudiant B | | ETU4134 |Mikanto4134|
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/romeo3432/Examen-20261218
 
 ---
 
